@@ -703,7 +703,7 @@ class PubChemProcessing(CSVProcessing):
         data["PUBCHEM_SID"] = data["PUBCHEM_SID"].astype(int)
         data["PUBCHEM_CID"] = data["PUBCHEM_CID"].astype(int)
         data = self.standardize_smiles_and_convert(data)
-        data.dropna(subset="OPENADMET_INCHIKEY")
+        data = data.dropna(subset="OPENADMET_INCHIKEY")
         data = data[self.keep_cols]
         data["dataset"] = aid
         data["data_type"] = data_type
