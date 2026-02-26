@@ -3,7 +3,7 @@ import os
 import tempfile
 import pandas as pd
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, which
 from typing import Optional, Union
 import subprocess
 
@@ -97,7 +97,12 @@ class BoltzCoFoldingEngine(CoFoldingEngine):
             if self.use_msa_server:
                 args.append("--use_msa_server")
 
-            subprocess.run(args)
+            if which("boltz") is None:
+                raise FileNotFoundError(
+                    "boltz executable not found. Install boltz or ensure it is on PATH."
+                )
+
+            subprocess.run(args, check=True)
 
             # clean out gpu_memory
             torch.cuda.empty_cache()
