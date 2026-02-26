@@ -152,7 +152,7 @@ class HighQualityChEMBLTargetCurator(ChEMBLTargetCuratorBase):
 
         # okay now find goldilocks zone assays between min and max assay size
         query = f"""
-        delete from temp_assay_data where molcount >= {self.min_assay_size} and molcount <= {self.max_assay_size};
+        delete from temp_assay_data where molcount < {self.min_assay_size} or molcount > {self.max_assay_size};
         """
         self._chembl_connector.sql(query)
 
