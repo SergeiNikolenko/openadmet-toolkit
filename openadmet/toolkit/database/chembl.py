@@ -394,9 +394,9 @@ class SemiQuantChEMBLTargetCurator(ChEMBLTargetCuratorBase):
         join molecule_hierarchy ON molecule_dictionary.molregno = molecule_hierarchy.molregno
         join compound_structures ON molecule_hierarchy.parent_molregno = compound_structures.molregno
         join docs ON activities.doc_id = docs.doc_id
-        where target_chembl_id = '{{ target_chembl_id }}' and
+        where target_chembl_id = '{{ target_chembl_id }}'
         and standard_relation in ('=', '<', '>', '<=', '>=')
-        activities.data_validity_comment IS null and
+        and activities.data_validity_comment IS null
         {% if require_units %}and activities.standard_units = '{{ require_units }}'{% endif %}
         {% if require_pchembl %}and pchembl_value is not null{% endif %}
         {% if standard_type %}and standard_type ='{{ standard_type }}' {% else %} and standard_type IN ('IC50', 'XC50', 'EC50', 'AC50', 'Ki', 'Kd', 'Potency') {% endif %}
