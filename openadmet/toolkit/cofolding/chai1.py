@@ -90,13 +90,12 @@ class Chai1CoFoldingEngine(CoFoldingEngine):
             candidates = run_inference(
                 fasta_file=fasta_path,
                 output_dir=tmpdirname,
-                # 'default' setup
-                num_trunk_recycles=3,
-                num_diffn_timesteps=200,
-                seed=42,
+                num_trunk_recycles=self.num_trunk_recycles,
+                num_diffn_timesteps=self.num_diffn_timesteps,
+                seed=self.seed,
                 use_msa_server=self.use_msa_server,
                 device=torch.device(self.device),
-                use_esm_embeddings=True,
+                use_esm_embeddings=self.use_esm_embeddings,
             )
             # clean out gpu_memory
             torch.cuda.empty_cache()
