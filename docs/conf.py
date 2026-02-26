@@ -168,7 +168,7 @@ man_pages = [
 #  dir menu entry, description, category)
 texinfo_documents = [
     (master_doc, 'openadmet_toolkit', 'openadmet_toolkit Documentation',
-     author, 'openadmet_toolkit', 'A short description of the project (less than one line).',
+     author, 'openadmet_toolkit', 'Data curation, cheminformatics, and filtering toolkit for ADMET modeling.',
      'Miscellaneous'),
 ]
 
