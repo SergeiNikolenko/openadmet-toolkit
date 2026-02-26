@@ -1039,7 +1039,7 @@ class MDCKChEMBLCurator(ChEMBLCuratorBase):
         allowed = ['MDCK', "MDCK-II", "MDCK-MDR1"]
         if value not in allowed:
             raise ValueError("Invalid cell type for MDCKChEMBLCurator. Must be 'MDCK', 'MDCK-II', or 'MDCK-MDR1'.")
-
+        return value
 
     def get_templated_query(self) -> str:
         """
