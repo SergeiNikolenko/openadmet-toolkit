@@ -4,6 +4,13 @@ from rdkit.Chem import AllChem
 from rdkit.Chem.MolStandardize import rdMolStandardize
 from rdkit.Chem.SaltRemover import SaltRemover
 
+# Module-level cached RDKit objects to avoid repeated instantiation (expensive for 100K+ mols)
+_SALT_REMOVER = SaltRemover()
+_UNCHARGER = rdMolStandardize.Uncharger()
+_TAUTOMER_ENUMERATOR = rdMolStandardize.TautomerEnumerator()
+_TAUTOMER_ENUMERATOR.SetRemoveBondStereo(False)
+_TAUTOMER_ENUMERATOR.SetRemoveSp3Stereo(False)
+
 
 def smiles_to_inchikey(smiles: str, raise_error: bool = False) -> str:
     try:
@@ -73,8 +80,7 @@ def canonical_smiles(
 
         # Step 2: Remove salts from the molecule.
         if remove_salt:
-            remover = SaltRemover()
-            mol1 = remover.StripMol(mol0)
+            mol1 = _SALT_REMOVER.StripMol(mol0)
         else:
             mol1 = mol0
 
@@ -85,14 +91,10 @@ def canonical_smiles(
         mol3_parent = rdMolStandardize.FragmentParent(mol2_cleaned)
 
         # Step 5: Neutralize the molecule.
-        uncharger = rdMolStandardize.Uncharger()
-        mol4_neut = uncharger.uncharge(mol3_parent)
+        mol4_neut = _UNCHARGER.uncharge(mol3_parent)
 
         # Step 6: Find the canonical tautomer of the molecule.
-        enumerator = rdMolStandardize.TautomerEnumerator()
-        enumerator.SetRemoveBondStereo(False)  # Keep bond stereochemistry
-        enumerator.SetRemoveSp3Stereo(False)  # Keep tetrahedral stereochemistry
-        mol5_cantaut = enumerator.Canonicalize(mol4_neut)
+        mol5_cantaut = _TAUTOMER_ENUMERATOR.Canonicalize(mol4_neut)
 
         # Step 7: Get the canonical SMILES representation of the standardized molecule.
         # The molecule object must be converted to SMILES and back, to standardize dearomatization.
@@ -141,18 +143,14 @@ def old_standardize_smiles(smiles: str, raise_error: bool = False) -> str:
         parent_clean_mol = rdMolStandardize.FragmentParent(clean_mol)
 
         # try to neutralize molecule
-        uncharger = (
-            rdMolStandardize.Uncharger()
-        )  # annoying, but necessary as no convenience method exists
-        uncharged_parent_clean_mol = uncharger.uncharge(parent_clean_mol)
+        uncharged_parent_clean_mol = _UNCHARGER.uncharge(parent_clean_mol)
 
         # note that no attempt is made at reionization at this step
         # nor at ionization at some pH (rdkit has no pKa caculator)
         # the main aim to represent all molecules from different sources
         # in a (single) standard way, for use in ML, catalogue, etc.
 
-        te = rdMolStandardize.TautomerEnumerator()  # idem
-        taut_uncharged_parent_clean_mol = te.Canonicalize(uncharged_parent_clean_mol)
+        taut_uncharged_parent_clean_mol = _TAUTOMER_ENUMERATOR.Canonicalize(uncharged_parent_clean_mol)
 
         return Chem.MolToSmiles(taut_uncharged_parent_clean_mol)
     except Exception as e:
